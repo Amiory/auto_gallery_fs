@@ -5,6 +5,8 @@
 This folder is used to store **binary data files** (`*.dat`) for the application.  
 These files contain serialized Java objects.
 
+---
+
 ## Git Considerations
 
 The `*.dat` files will be **ignored in Git** (as defined in `.gitignore`) because:
