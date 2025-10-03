@@ -16,7 +16,7 @@ public class Customer implements Serializable {
 
   public Customer(String name, String phone, String email, String address) {
     Validator.requireNonBlank(name, "Name");
-    Validator.requireValidPhone(phone);
+    Validator.requireValidPhone(phone, "Phone");
     Validator.requireNonBlank(email, "Email");
     Validator.requireNonBlank(address, "Address");
 
