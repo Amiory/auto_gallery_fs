@@ -11,10 +11,26 @@ public class Validator {
     }
   }
 
-  public static void requireValidPhone(String phone) {
-    requireNonBlank(phone, "Phone");
+  public static void requireValidPhone(String phone, String fieldName) {
+    requireNonBlank(phone, fieldName);
     if (!PHONE_PATTERN.matcher(phone).matches()) {
-      throw new IllegalArgumentException("Phone number must match +989xxxxxxxxx or 09xxxxxxxxx format.");
+      throw new IllegalArgumentException(fieldName + " must match +989xxxxxxxxx or 09xxxxxxxxx format.");
     }
+  }
+
+  public static <T> void validateAndSetIfNotNull(
+      T value,
+      String fieldName,
+      ValidatorFunction<T> validator,
+      java.util.function.Consumer<T> setter) {
+    if (value != null) {
+      validator.validate(value, fieldName);
+      setter.accept(value);
+    }
+  }
+
+  @FunctionalInterface
+  public interface ValidatorFunction<T> {
+    void validate(T value, String fieldName);
   }
 }
