@@ -1,26 +1,36 @@
 package models;
 
-import java.io.Serializable;
 import java.util.Date;
-import java.util.UUID;
 
-public class Sale implements Serializable {
-  private static final long serialVersionUID = 1L;
+import utils.Validator;
 
-  private final String id;
-  private String autoMobileId; // links to AutoMobile
-  private String customerId; // links to Customer
-  private String salesManId; // links to SalesMan
-  private Date date;
-  private double finalPrice;
+public class Sale {
+  private String id;
+  private String automobileId;
+  private String customerId;
+  private String salesmanId;
+  private Date saleDate;
+  private double salePrice;
+  private double commission;
 
-  public Sale(String autoMobileId, String customerId, String salesManId, Date date, double finalPrice) {
-    this.id = UUID.randomUUID().toString();
-    this.autoMobileId = autoMobileId;
+  public Sale(String id, String automobileId, String customerId, String salesmanId,
+      Date saleDate, double salePrice, double commission) {
+
+    Validator.requireNonBlank(id, "ID");
+    Validator.requireNonBlank(automobileId, "Automobile ID");
+    Validator.requireNonBlank(customerId, "Customer ID");
+    Validator.requireNonBlank(salesmanId, "Salesman ID");
+    Validator.requireValidDate(saleDate, "Sale Date");
+    Validator.requirePositive(salePrice, "Sale Price");
+    Validator.requirePositive(commission, "Commission Fee");
+
+    this.id = id;
+    this.automobileId = automobileId;
     this.customerId = customerId;
-    this.salesManId = salesManId;
-    this.date = date;
-    this.finalPrice = finalPrice;
+    this.salesmanId = salesmanId;
+    this.saleDate = saleDate;
+    this.salePrice = salePrice;
+    this.commission = commission;
   }
 
   // Getters
@@ -28,56 +38,95 @@ public class Sale implements Serializable {
     return id;
   }
 
-  public String getAutoMobileId() {
-    return autoMobileId;
+  public String getAutomobileId() {
+    return automobileId;
   }
 
   public String getCustomerId() {
     return customerId;
   }
 
-  public String getSalesManId() {
-    return salesManId;
+  public String getSalesmanId() {
+    return salesmanId;
   }
 
-  public Date getDate() {
-    return date;
+  public Date getSaleDate() {
+    return saleDate;
   }
 
-  public double getFinalPrice() {
-    return finalPrice;
+  public double getSalePrice() {
+    return salePrice;
   }
 
-  // Setters
-  public void setAutoMobileId(String autoMobileId) {
-    this.autoMobileId = autoMobileId;
+  public double getCommission() {
+    return commission;
   }
 
-  public void setCustomerId(String customerId) {
-    this.customerId = customerId;
+  public double getCommissionAmount() {
+    return salePrice * (commission / 100.0);
   }
 
-  public void setSalesManId(String salesManId) {
-    this.salesManId = salesManId;
+  /**
+   * Converts Sale object to file string format
+   * Format: id|automobileId|customerId|salesmanId|saleDate|salePrice|commission
+   * Example: "SALE001|CAR001|CUST001|SALES001|1640995200000|25000.0|15.5"
+   */
+  public String toFileString() {
+    return id + "|" + automobileId + "|" + customerId + "|" + salesmanId + "|" +
+        saleDate.getTime() + "|" + salePrice + "|" + commission;
   }
 
-  public void setDate(Date date) {
-    this.date = date;
-  }
+  /**
+   * Creates Sale object from file string
+   * 
+   * @param line The file string in format:
+   *             id|automobileId|customerId|salesmanId|saleDate|salePrice|commission
+   * @return Sale object or null if format is invalid
+   */
+  public static Sale fromFileString(String line) {
+    if (line == null || line.trim().isEmpty()) {
+      return null;
+    }
 
-  public void setFinalPrice(double finalPrice) {
-    this.finalPrice = finalPrice;
+    String[] parts = line.split("\\|", -1); // -1 to preserve empty fields
+    if (parts.length == 7) {
+      try {
+        return new Sale(
+            parts[0].trim(), // id
+            parts[1].trim(), // automobileId
+            parts[2].trim(), // customerId
+            parts[3].trim(), // salesmanId
+            new Date(Long.parseLong(parts[4].trim())), // saleDate
+            Double.parseDouble(parts[5].trim()), // salePrice
+            Double.parseDouble(parts[6].trim()) // commission
+        );
+      } catch (NumberFormatException e) {
+        System.out.println("Error parsing numeric values in sale record: " + line);
+        return null;
+      }
+    }
+    return null;
   }
 
   @Override
   public String toString() {
-    return "Sale{" +
-        "id='" + id + '\'' +
-        ", autoMobileId='" + autoMobileId + '\'' +
-        ", customerId='" + customerId + '\'' +
-        ", salesManId='" + salesManId + '\'' +
-        ", date=" + date +
-        ", finalPrice=" + finalPrice +
-        '}';
+    return String.format(
+        "Sale[ID: %s, Auto: %s, Customer: %s, Salesman: %s, Date: %s, Price: $%,.2f, Commission: %.2f%% ($%,.2f)]",
+        id, automobileId, customerId, salesmanId, saleDate, salePrice, commission, getCommissionAmount());
+  }
+
+  @Override
+  public boolean equals(Object obj) {
+    if (this == obj)
+      return true;
+    if (obj == null || getClass() != obj.getClass())
+      return false;
+    Sale sale = (Sale) obj;
+    return id.equals(sale.id);
+  }
+
+  @Override
+  public int hashCode() {
+    return id.hashCode();
   }
 }
