@@ -8,7 +8,7 @@ import console.SalesManConsole;
 public class ConsoleUtils {
   public void start() {
     while (true) {
-      System.out.println("\n=== Auto Gallery ===");
+      System.out.println("\nAuto Gallery");
       System.out.println("1. Customers");
       System.out.println("2. SalesMen");
       System.out.println("3. AutoMobiles");
