@@ -8,7 +8,13 @@ import console.SalesManConsole;
 public class ConsoleUtils {
   public void start() {
     while (true) {
-      System.out.println("\nAuto Gallery");
+
+      if (InputUtils.isInterrupted()) {
+        System.out.println("\nExiting... Goodbye!");
+        return;
+      }
+
+      System.out.println("\n\nAuto Gallery");
       System.out.println("1. Customers");
       System.out.println("2. SalesMen");
       System.out.println("3. AutoMobiles");
@@ -17,7 +23,6 @@ public class ConsoleUtils {
 
       String choice = InputUtils.safeReadLine("Choose an option: ");
       if (choice == null) {
-        System.out.println("\nInput interrupted, Exiting...");
         break;
       }
 

@@ -27,7 +27,6 @@ public class SalesManConsole {
 
       String choice = InputUtils.safeReadLine("Choice: ");
       if (choice == null) {
-        System.out.println("\nInput interrupted, Exiting...");
         break;
       }
 

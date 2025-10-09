@@ -22,11 +22,9 @@ public class CustomerConsole {
       System.out.println("7. Update Customer");
       System.out.println("8. Delete Customer");
       System.out.println("9. Customer Statistics");
-      System.out.println("0. Back");
 
       String choice = InputUtils.safeReadLine("Choice: ");
       if (choice == null) {
-        System.out.println("\nInput interrupted, Exiting...");
         break;
       }
 
